@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" fill="none">
+  <defs>
+    <radialGradient id="bgHc" cx="35%" cy="28%" r="72%">
+      <stop offset="0%" stop-color="#FDF7F8"/>
+      <stop offset="65%" stop-color="#F2D7DB"/>
+      <stop offset="100%" stop-color="#E7BFC6"/>
+    </radialGradient>
+    <linearGradient id="clipCream" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E7C8CE"/>
+    </linearGradient>
+    <linearGradient id="clipRose" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F2D7DB"/>
+      <stop offset="55%" stop-color="#D88C9A"/>
+      <stop offset="100%" stop-color="#A65A68"/>
+    </linearGradient>
+    <radialGradient id="orbBurgundy" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#8B2232"/>
+      <stop offset="60%" stop-color="#5A0F1A"/>
+      <stop offset="100%" stop-color="#3D0910"/>
+    </radialGradient>
+    <filter id="shadowHc" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="10" stdDeviation="9" flood-color="#3D0910" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <rect width="320" height="320" rx="36" fill="url(#bgHc)"/>
+  <g filter="url(#shadowHc)">
+    <!-- Top Snap Clip -->
+    <g transform="translate(56 88) rotate(-8)">
+      <rect x="0" y="14" width="192" height="34" rx="17" fill="url(#clipCream)" stroke="#3D0910" stroke-width="4"/>
+      <circle cx="46" cy="31" r="22" fill="url(#orbBurgundy)"/>
+      <circle cx="46" cy="31" r="8" fill="#F2D7DB"/>
+      <circle cx="88" cy="31" r="16" fill="url(#clipRose)" stroke="#5A0F1A" stroke-width="3"/>
+    </g>
+    <!-- Bottom Snap Clip -->
+    <g transform="translate(72 174) rotate(7)">
+      <rect x="0" y="14" width="192" height="34" rx="17" fill="url(#clipRose)" stroke="#5A0F1A" stroke-width="4"/>
+      <circle cx="146" cy="31" r="22" fill="url(#orbBurgundy)" stroke="#3D0910" stroke-width="3"/>
+      <circle cx="146" cy="31" r="8" fill="#F2D7DB"/>
+      <circle cx="102" cy="31" r="15" fill="url(#clipCream)" stroke="#5A0F1A" stroke-width="3"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" fill="none">
+  <defs>
+    <radialGradient id="bgCc" cx="35%" cy="28%" r="72%">
+      <stop offset="0%" stop-color="#FDF7F8"/>
+      <stop offset="65%" stop-color="#F2D7DB"/>
+      <stop offset="100%" stop-color="#E7BFC6"/>
+    </radialGradient>
+    <linearGradient id="clawBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6B1724"/>
+      <stop offset="100%" stop-color="#3D0910"/>
+    </linearGradient>
+    <radialGradient id="petalRose" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#FCE8EC"/>
+      <stop offset="60%" stop-color="#D88C9A"/>
+      <stop offset="100%" stop-color="#A65A68"/>
+    </radialGradient>
+    <radialGradient id="petalCream" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="65%" stop-color="#F2D7DB"/>
+      <stop offset="100%" stop-color="#C89DA5"/>
+    </radialGradient>
+    <filter id="shadowCc" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="12" stdDeviation="10" flood-color="#3D0910" flood-opacity="0.24"/>
+    </filter>
+  </defs>
+  <rect width="320" height="320" rx="36" fill="url(#bgCc)"/>
+  <ellipse cx="160" cy="252" rx="86" ry="12" fill="#3D0910" fill-opacity="0.14"/>
+  <g filter="url(#shadowCc)">
+    <!-- 3D Acrylic Claw Base -->
+    <path d="M74 176 C74 130 246 130 246 176 L238 228 H212 L206 186 H186 L180 228 H140 L134 186 H114 L108 228 H82 Z" fill="url(#clawBody)" stroke="#3D0910" stroke-width="3"/>
+    <path d="M96 154 C132 142 188 142 224 154" stroke="#D88C9A" stroke-opacity="0.35" stroke-width="5" stroke-linecap="round"/>
+    <!-- Left 3D Fuzzy Daisy -->
+    <g transform="translate(114 122)">
+      <circle cx="0" cy="-22" r="15" fill="url(#petalRose)" stroke="#5A0F1A" stroke-width="2"/>
+      <circle cx="21" cy="-7" r="15" fill="url(#petalRose)" stroke="#5A0F1A" stroke-width="2"/>
+      <circle cx="13" cy="18" r="15" fill="url(#petalRose)" stroke="#5A0F1A" stroke-width="2"/>
+      <circle cx="-13" cy="18" r="15" fill="url(#petalRose)" stroke="#5A0F1A" stroke-width="2"/>
+      <circle cx="-21" cy="-7" r="15" fill="url(#petalRose)" stroke="#5A0F1A" stroke-width="2"/>
+      <circle cx="0" cy="0" r="12" fill="#5A0F1A"/>
+      <circle cx="-3" cy="-3" r="4" fill="#F2D7DB" fill-opacity="0.5"/>
+    </g>
+    <!-- Right 3D Fuzzy Daisy -->
+    <g transform="translate(206 126)">
+      <circle cx="0" cy="-20" r="14" fill="url(#petalCream)" stroke="#5A0F1A" stroke-width="2"/>
+      <circle cx="19" cy="-6" r="14" fill="url(#petalCream)" stroke="#5A0F1A" stroke-width="2"/>
+      <circle cx="12" cy="16" r="14" fill="url(#petalCream)" stroke="#5A0F1A" stroke-width="2"/>
+      <circle cx="-12" cy="16" r="14" fill="url(#petalCream)" stroke="#5A0F1A" stroke-width="2"/>
+      <circle cx="-19" cy="-6" r="14" fill="url(#petalCream)" stroke="#5A0F1A" stroke-width="2"/>
+      <circle cx="0" cy="0" r="11" fill="#D88C9A" stroke="#5A0F1A" stroke-width="2"/>
+    </g>
+  </g>
+</svg>

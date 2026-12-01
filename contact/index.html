@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#5A0F1A">
+  <title>Contact &amp; Kritik Saran — Tinyco</title>
+
+  <link rel="manifest" href="../manifest.json">
+  <link rel="icon" type="image/png" href="../assets/images/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="../assets/css/style.css" rel="stylesheet">
+</head>
+<body data-root="../" data-page="contact">
+
+  <div id="site-header"></div>
+
+  <header class="tiny-page-header">
+    <div class="container">
+      <span class="tiny-pill-tag mb-2">Contact &amp; Location</span>
+      <h1 class="display-5 fw-bold mb-2">Hubungi Tinyco</h1>
+      <p class="text-muted mb-0">Lokasi studio Solo, akun Instagram resmi, konsultasi pesanan custom, dan formulir kritik &amp; saran.</p>
+    </div>
+  </header>
+
+  <section class="py-5">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-lg-5">
+          <div class="tiny-form-card h-100">
+            <h4 class="fw-bold mb-3">Informasi Kontak</h4>
+            <div class="d-flex flex-column gap-3">
+              <div class="p-3 rounded-4" style="background:var(--tiny-cream);">
+                <div class="fw-bold mb-1"><i class="bi bi-geo-alt-fill me-2" style="color:var(--tiny-burgundy);"></i>Lokasi Studio (Solo)</div>
+                <p class="small text-muted mb-2">Jl. Sidomukti Utara 2, Solo, Jawa Tengah</p>
+                <a href="https://www.google.com/maps/search/?api=1&query=Jl.+Sidomukti+Utara+2,+Solo" target="_blank" rel="noopener" class="btn btn-sm btn-tiny-blue btn-pop">
+                  <i class="bi bi-map me-1"></i> Lihat Google Maps
+                </a>
+              </div>
+
+              <div class="p-3 rounded-4" style="background:var(--tiny-cream);">
+                <div class="fw-bold mb-1"><i class="bi bi-instagram me-2" style="color:var(--tiny-burgundy);"></i>Instagram</div>
+                <p class="small text-muted mb-2">@agnesenaa_</p>
+                <a href="https://www.instagram.com/agnesenaa_/" target="_blank" rel="noopener" class="btn btn-sm btn-tiny-blush btn-pop">
+                  <i class="bi bi-instagram me-1"></i> Follow @agnesenaa_
+                </a>
+              </div>
+
+              <div class="p-3 rounded-4" style="background:var(--tiny-cream);">
+                <div class="fw-bold mb-1"><i class="bi bi-whatsapp me-2" style="color:var(--tiny-burgundy);"></i>Pesan Custom &amp; Order</div>
+                <p class="small text-muted mb-2">Konsultasi warna kawat bulu, hampers, atau pesanan jumlah besar.</p>
+                <button type="button" class="btn btn-sm btn-tiny-primary btn-pop" data-open-custom>
+                  <i class="bi bi-chat-dots me-1"></i> Buka Form Custom WhatsApp
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-7">
+          <div class="tiny-form-card h-100">
+            <span class="tiny-pill-tag mb-2">Formulir Masukan</span>
+            <h3 class="fw-bold mb-2">Criticism and Suggestions</h3>
+            <p class="text-muted small mb-4">Kirimkan kritik, saran, atau ide produk kawat bulu yang ingin kamu lihat di Tinyco.</p>
+
+            <form data-feedback-form class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Name</label>
+                <input type="text" name="name" class="form-control rounded-3" placeholder="Nama kamu" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Email</label>
+                <input type="email" name="email" class="form-control rounded-3" placeholder="email@contoh.com" required>
+              </div>
+              <div class="col-12">
+                <label class="form-label small fw-semibold">Subject</label>
+                <input type="text" name="subject" class="form-control rounded-3" placeholder="Subjek pesan" required>
+              </div>
+              <div class="col-12">
+                <label class="form-label small fw-semibold">Message</label>
+                <textarea name="message" rows="5" class="form-control rounded-3" placeholder="Tuliskan masukan atau saran kamu..." required></textarea>
+              </div>
+              <div class="col-12">
+                <button type="submit" class="btn btn-tiny-primary btn-pop px-4">
+                  <i class="bi bi-send me-2"></i>Send message
+                </button>
+              </div>
+              <div class="col-12 d-none" data-feedback-status></div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="site-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/app.js"></script>
+</body>
+</html>

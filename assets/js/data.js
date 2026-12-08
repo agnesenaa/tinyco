@@ -274,19 +274,31 @@ window.TINYCO_CHRISTMAS = [
     title: 'Mini Fuzzy Christmas Tree',
     badge: 'Coming Soon',
     image: 'assets/images/xmas-tree.svg',
-    desc: 'Pohon Natal meja mungil dari lilitan kawat bulu hijau sage, mutiara mini, dan bintang emas di puncak.'
+    desc: 'Pohon Natal meja mungil dari lilitan kawat bulu sage green, mutiara mini, dan bintang di puncak.'
   },
   {
     title: 'Festive Reindeer & Holly Hairband',
     badge: 'Coming Soon',
     image: 'assets/images/xmas-hairband.svg',
-    desc: 'Bando bertema Natal dengan tanduk rusa mungil, buah holly burgundy, dan pita blush yang empuk.'
+    desc: 'Bando bertema Natal dengan tanduk rusa mungil, daun holly sage, dan pita blush yang empuk.'
   },
   {
     title: 'Candy Cane & Pine Hairclips',
     badge: 'Coming Soon',
     image: 'assets/images/xmas-hairclip.svg',
-    desc: 'Set jepitan rambut kawat bulu edisi Natal berbentuk permen tongkat, pohon pinus, dan pita meriah.'
+    desc: 'Set jepitan rambut kawat bulu edisi Natal berbentuk permen tongkat dan pohon pinus mini.'
+  },
+  {
+    title: 'Holly Wreath Pearl Bros',
+    badge: 'Coming Soon',
+    image: 'assets/images/xmas-wreath-bros.svg',
+    desc: 'Bros karangan bunga Natal kawat bulu sage green berhias mutiara dan pita blush lembut.'
+  },
+  {
+    title: 'Snowflake & Berry Keychain',
+    badge: 'Coming Soon',
+    image: 'assets/images/xmas-snowflake-keychain.svg',
+    desc: 'Gantungan kunci kepingan salju blush pink dengan aksen mutiara dan daun Natal.'
   }
 ];
 

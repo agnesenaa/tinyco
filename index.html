@@ -45,7 +45,11 @@
               <i class="bi bi-stars me-2"></i>Lihat Best Seller
             </a>
             <button type="button" class="btn btn-tiny-outline btn-pop px-4 py-2" data-open-custom>
-              <i class="bi bi-palette2 me-2"></i>Pesan Custom
+              <svg class="tiny-line-icon me-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18.37 2.63 14 7l-1.59-1.59a2 2 0 0 0-2.82 0L8 7l9 9 1.59-1.59a2 2 0 0 0 0-2.82L17 10l4.37-4.37a2.12 2.12 0 1 0-3-3Z"/>
+                <path d="M9 8c-2 3-4 3.5-7 4l8 10c2-1 6-5 6-7"/>
+                <path d="M5 3v4M3 5h4"/>
+              </svg>Pesan Custom
             </button>
           </div>
           <div class="d-flex flex-wrap gap-3 small fw-medium" style="color:var(--tiny-burgundy);">
@@ -107,20 +111,37 @@
     </div>
   </section>
 
-  <!-- Showcase Edisi Musiman: CHRISTMAS EDITIONS – COMING SOON -->
+  <!-- Showcase Edisi Musiman: CHRISTMAS COLLECTION – COMING SOON -->
   <section class="py-5">
     <div class="container">
       <div class="christmas-section">
-        <div class="text-center mx-auto mb-4" style="max-width:680px;">
-          <span class="badge rounded-pill px-3 py-2 mb-3" style="background:var(--tiny-blush);color:var(--tiny-burgundy);font-weight:700;letter-spacing:0.08em;">
-            <i class="bi bi-snow2 me-1"></i> SEASONAL SHOWCASE
+        <!-- Subtle Minimalist Festive Line Details -->
+        <svg class="christmas-ornament" style="top:22px; left:26px; width:28px; height:28px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2v20M4.93 4.93l14.14 14.14M2 12h20M4.93 19.07L19.07 4.93"/>
+        </svg>
+        <svg class="christmas-ornament blush" style="top:26px; right:30px; width:24px; height:24px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/>
+        </svg>
+        <svg class="christmas-ornament blush" style="bottom:22px; left:34px; width:26px; height:26px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 12c-2-2.5-5.5-3.5-7-1.5s.5 5 3.5 4.5c1.5-.2 2.7-1.5 3.5-3Zm0 0c2-2.5 5.5-3.5 7-1.5s-.5 5-3.5 4.5c-1.5-.2-2.7-1.5-3.5-3Zm0 0-3 7m3-7 3 7"/>
+        </svg>
+        <svg class="christmas-ornament" style="bottom:24px; right:34px; width:22px; height:22px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/>
+        </svg>
+
+        <div class="text-center mx-auto mb-5 position-relative" style="max-width:660px;">
+          <span class="christmas-status-pill mb-3">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2v20M4.93 4.93l14.14 14.14M2 12h20M4.93 19.07L19.07 4.93"/>
+            </svg>
+            COMING SOON
           </span>
-          <h2 class="display-6 fw-bold mb-2">CHRISTMAS EDITIONS – COMING SOON</h2>
-          <p class="opacity-75 mb-0">
-            Galeri inspirasi koleksi spesial Natal berbahan kawat bulu: pohon Natal mini, bando rusa &amp; holly, serta jepitan rambut permen tongkat yang hangat untuk akhir tahun.
+          <h2 class="display-6 fw-bold mb-2">CHRISTMAS EDITIONS</h2>
+          <p class="christmas-subtitle mb-0">
+            A little handmade magic for the most wonderful time of the year.
           </p>
         </div>
-        <div class="row g-4" id="christmasGalleryGrid"></div>
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-5 g-3 position-relative" id="christmasGalleryGrid"></div>
       </div>
     </div>
   </section>
@@ -131,17 +152,24 @@
       <div class="custom-banner">
         <div class="row g-4 align-items-center">
           <div class="col-lg-5 text-center">
-            <img src="./assets/images/custom-sample.svg" alt="Contoh Pesanan Custom Tinyco" class="img-fluid rounded-4 shadow-sm" style="max-height:240px;">
+            <img id="homeCustomOrderImg" src="./assets/images/custom-order.jpg" alt="Custom Order Fluff &amp; Tiny Co." class="img-fluid rounded-4 shadow-sm" style="max-height:260px; width:100%; object-fit:contain; object-position:center center; background:#FAF7F2; padding:0.4rem;">
           </div>
           <div class="col-lg-7">
-            <span class="tiny-pill-tag mb-2">Custom Order</span>
+            <span class="tiny-pill-tag mb-2">
+              <img id="homeCustomOrderBadgeImg" src="./assets/images/custom-order.jpg" alt="Custom Order" width="20" height="20" style="object-fit:contain; object-position:center center; border-radius:4px;">
+              Custom Order
+            </span>
             <h2 class="fw-bold mb-2">Ingin Warna atau Model Khusus? Pesan Customize Aja!</h2>
             <p class="text-muted mb-3">
               Kamu bisa request kombinasi warna kawat bulu favoritmu (seperti tema burgundy, blush pink, pastel blue), inisial keychain, hingga buket hadiah dengan kartu ucapan personal.
             </p>
             <div class="d-flex flex-wrap gap-2">
               <button type="button" class="btn btn-tiny-primary btn-pop" data-open-custom>
-                <i class="bi bi-whatsapp me-2"></i>Pesan Custom &amp; Lihat Contoh
+                <svg class="tiny-line-icon me-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M18.37 2.63 14 7l-1.59-1.59a2 2 0 0 0-2.82 0L8 7l9 9 1.59-1.59a2 2 0 0 0 0-2.82L17 10l4.37-4.37a2.12 2.12 0 1 0-3-3Z"/>
+                  <path d="M9 8c-2 3-4 3.5-7 4l8 10c2-1 6-5 6-7"/>
+                  <path d="M5 3v4M3 5h4"/>
+                </svg>Pesan Custom &amp; Lihat Contoh
               </button>
               <a href="./product/index.html" class="btn btn-tiny-outline btn-pop">Inspirasi DIY</a>
             </div>
@@ -233,6 +261,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="./assets/js/data.js"></script>
+  <script src="./assets/js/store-db.js"></script>
   <script src="./assets/js/app.js"></script>
 </body>
 </html>

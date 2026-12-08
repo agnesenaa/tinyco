@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#FAF7F2">
+  <title>Admin Dashboard — LITTLE THINGS / Tinyco</title>
+
+  <link rel="icon" type="image/png" href="../assets/images/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --adm-ivory: #FAF7F2;
+      --adm-cream: #F3EDE3;
+      --adm-white: #FFFFFF;
+      --adm-brown-deep: #3B2B23;
+      --adm-brown: #7D5E4C;
+      --adm-brown-dark: #5F4536;
+      --adm-taupe: #877569;
+      --adm-border: #E6DDD0;
+      --adm-shadow: 0 10px 28px rgba(59, 43, 35, 0.06);
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--adm-ivory);
+      color: var(--adm-brown-deep);
+      min-height: 100vh;
+    }
+
+    h1, h2, h3, .font-serif {
+      font-family: var(--font-serif);
+    }
+
+    .adm-btn-primary {
+      background-color: var(--adm-brown);
+      border-color: var(--adm-brown);
+      color: #fff;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .adm-btn-primary:hover,
+    .adm-btn-primary:focus {
+      background-color: var(--adm-brown-dark);
+      border-color: var(--adm-brown-dark);
+      color: #fff;
+    }
+
+    .adm-btn-outline {
+      background-color: #fff;
+      border: 1px solid var(--adm-border);
+      color: var(--adm-brown-deep);
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .adm-btn-outline:hover {
+      background-color: var(--adm-cream);
+      border-color: var(--adm-brown);
+      color: var(--adm-brown-deep);
+    }
+
+    /* Login Gate */
+    .adm-login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: radial-gradient(circle at top right, #F3EDE3, #FAF7F2 60%);
+    }
+
+    .adm-login-card {
+      background: #fff;
+      border: 1px solid var(--adm-border);
+      border-radius: 24px;
+      box-shadow: 0 24px 50px rgba(59, 43, 35, 0.10);
+      padding: 2.25rem;
+      width: 100%;
+      max-width: 430px;
+    }
+
+    /* App Layout */
+    .adm-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .adm-sidebar {
+      width: 260px;
+      background: #fff;
+      border-right: 1px solid var(--adm-border);
+      display: flex;
+      flex-direction: column;
+      padding: 1.5rem 1.1rem;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      flex-shrink: 0;
+    }
+
+    .adm-brand {
+      padding: 0 0.6rem 1.25rem;
+      border-bottom: 1px solid var(--adm-border);
+      margin-bottom: 1rem;
+    }
+
+    .adm-nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      border-radius: 12px;
+      padding: 0.65rem 0.9rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--adm-taupe);
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      margin-bottom: 0.25rem;
+      transition: all 0.2s ease;
+    }
+
+    .adm-nav-btn:hover {
+      background: var(--adm-ivory);
+      color: var(--adm-brown-deep);
+    }
+
+    .adm-nav-btn.active {
+      background: var(--adm-cream);
+      color: var(--adm-brown-deep);
+      font-weight: 700;
+    }
+
+    .adm-main {
+      flex: 1;
+      min-width: 0;
+      padding: 1.75rem 2rem 4rem;
+    }
+
+    .adm-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .adm-card {
+      background: #fff;
+      border: 1px solid var(--adm-border);
+      border-radius: 18px;
+      box-shadow: var(--adm-shadow);
+    }
+
+    .adm-kpi-card {
+      padding: 1.25rem 1.35rem;
+      height: 100%;
+    }
+
+    .adm-kpi-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--adm-cream);
+      color: var(--adm-brown);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+
+    .adm-table th {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--adm-taupe);
+      font-weight: 700;
+      border-bottom-color: var(--adm-border);
+      background: var(--adm-ivory);
+      white-space: nowrap;
+    }
+
+    .adm-table td {
+      vertical-align: middle;
+      border-bottom-color: var(--adm-border);
+      font-size: 0.86rem;
+    }
+
+    .adm-thumb {
+      width: 52px;
+      height: 52px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: var(--adm-cream);
+      border: 1px solid var(--adm-border);
+    }
+
+    .adm-status-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .status-active { background: #E7F3EA; color: #256838; }
+    .status-draft { background: #F1ECE4; color: #6F5F53; }
+    .status-out { background: #FCE9EB; color: #9F2A36; }
+
+    .adm-price-calc-box {
+      background: var(--adm-ivory);
+      border: 1px dashed var(--adm-brown);
+      border-radius: 14px;
+      padding: 1rem 1.15rem;
+    }
+
+    .adm-img-item {
+      background: var(--adm-ivory);
+      border: 1px solid var(--adm-border);
+      border-radius: 14px;
+      padding: 0.75rem;
+    }
+
+    .adm-img-item.is-main {
+      border-color: var(--adm-brown);
+      background: #FBF4EB;
+    }
+
+    .adm-img-preview {
+      width: 68px;
+      height: 68px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--adm-border);
+      background: #fff;
+    }
+
+    @media (max-width: 991.98px) {
+      .adm-shell {
+        flex-direction: column;
+      }
+      .adm-sidebar {
+        width: 100%;
+        height: auto;
+        position: static;
+        border-right: 0;
+        border-bottom: 1px solid var(--adm-border);
+      }
+      .adm-nav-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+      }
+      .adm-nav-btn {
+        width: auto;
+        padding: 0.45rem 0.85rem;
+      }
+      .adm-main {
+        padding: 1.25rem 1rem 3rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Login Gate -->
+  <div id="adminLoginView" class="adm-login-wrap">
+    <div class="adm-login-card">
+      <div class="text-center mb-4">
+        <span class="badge rounded-pill px-3 py-2 mb-2" style="background:var(--adm-cream);color:var(--adm-brown);">ADMIN PORTAL</span>
+        <h2 class="fw-bold mb-1">LITTLE THINGS</h2>
+        <p class="small text-muted mb-0">Sign in to manage products, categories, discounts, and inventory.</p>
+      </div>
+
+      <form id="adminLoginForm" class="d-flex flex-column gap-3">
+        <div>
+          <label class="form-label small fw-semibold" for="loginUsername">Username</label>
+          <input type="text" class="form-control rounded-3" id="loginUsername" placeholder="Enter username" autocomplete="username" required>
+        </div>
+        <div>
+          <label class="form-label small fw-semibold" for="loginPassword">Password</label>
+          <input type="password" class="form-control rounded-3" id="loginPassword" placeholder="Enter password" autocomplete="current-password" required>
+        </div>
+        <div id="loginErrorBox" class="alert alert-danger py-2 small rounded-3 d-none mb-0"></div>
+        <button type="submit" class="btn adm-btn-primary py-2 mt-1">Sign In to Dashboard</button>
+      </form>
+
+      <div class="text-center mt-4 pt-1">
+        <a href="../keychains/index.html" class="small text-decoration-underline" style="color:var(--adm-brown);">
+          &larr; Back to Keychain Storefront
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Authenticated Admin Shell -->
+  <div id="adminDashboardView" class="adm-shell d-none">
+    <aside class="adm-sidebar">
+      <div class="adm-brand">
+        <div class="font-serif fs-4 fw-bold" style="letter-spacing:0.08em;">LITTLE THINGS</div>
+        <div class="small text-muted">Catalog &amp; Inventory Admin</div>
+      </div>
+
+      <div class="adm-nav-list flex-grow-1">
+        <button type="button" class="adm-nav-btn active" data-tab="overview">
+          <i class="bi bi-grid-1x2"></i> Overview
+        </button>
+        <button type="button" class="adm-nav-btn" data-tab="products">
+          <i class="bi bi-box-seam"></i> Products
+        </button>
+        <button type="button" class="adm-nav-btn" data-tab="categories">
+          <i class="bi bi-tags"></i> Categories
+        </button>
+        <button type="button" class="adm-nav-btn" data-tab="inventory">
+          <i class="bi bi-clipboard-check"></i> Inventory
+        </button>
+        <button type="button" class="adm-nav-btn" data-tab="discounts">
+          <i class="bi bi-percent"></i> Discounts
+        </button>
+        <button type="button" class="adm-nav-btn" data-tab="christmas">
+          <i class="bi bi-snow2"></i> Christmas Edition Management
+        </button>
+        <button type="button" class="adm-nav-btn" data-tab="articles">
+          <i class="bi bi-journal-text"></i> Article Management
+        </button>
+        <button type="button" class="adm-nav-btn" data-tab="media">
+          <i class="bi bi-images"></i> Website Media
+        </button>
+        <button type="button" class="adm-nav-btn" data-tab="settings">
+          <i class="bi bi-shield-lock"></i> Security &amp; Backup
+        </button>
+      </div>
+
+      <div class="pt-3 mt-3 border-top d-flex flex-column gap-2">
+        <a href="../keychains/index.html" target="_blank" class="btn btn-sm adm-btn-outline">
+          <i class="bi bi-shop me-1"></i> Open Keychain Store
+        </a>
+        <a href="../article/index.html" target="_blank" class="btn btn-sm adm-btn-outline">
+          <i class="bi bi-journal-bookmark me-1"></i> Open Article Page
+        </a>
+        <a href="../index.html" target="_blank" class="btn btn-sm adm-btn-outline">
+          <i class="bi bi-house me-1"></i> Open Main Store
+        </a>
+        <button type="button" class="btn btn-sm btn-outline-danger rounded-pill" id="adminLogoutBtn">
+          <i class="bi bi-box-arrow-right me-1"></i> Logout
+        </button>
+      </div>
+    </aside>
+
+    <main class="adm-main">
+      <!-- Top Bar -->
+      <div class="adm-topbar">
+        <div>
+          <h1 class="fw-bold mb-0" id="adminPageHeading">Dashboard Overview</h1>
+          <div class="small text-muted">
+            Signed in as <strong id="sessionUserLabel">Admin</strong>
+            (<span id="sessionRoleBadge" class="text-uppercase fw-semibold"></span>) · Changes sync live to storefront
+          </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" class="btn adm-btn-primary px-4" id="globalAddProductBtn">
+            <i class="bi bi-plus-lg me-1"></i> Add Product
+          </button>
+        </div>
+      </div>
+
+      <div id="readOnlyBanner" class="alert alert-warning rounded-4 border-0 shadow-sm d-none mb-4">
+        <i class="bi bi-eye me-2"></i>
+        <strong>Read-Only Mode (Viewer Role):</strong> You can inspect catalog data, but adding, editing, publishing, or deleting requires the <code>admin</code> role.
+      </div>
+
+      <!-- TAB: OVERVIEW -->
+      <section id="tab-overview" class="adm-tab-pane">
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-xl-3">
+            <div class="adm-card adm-kpi-card">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="small text-muted fw-semibold">Total Products</span>
+                <span class="adm-kpi-icon"><i class="bi bi-box-seam"></i></span>
+              </div>
+              <div class="fs-2 fw-bold" id="kpiTotalProducts">0</div>
+              <div class="small text-muted">Across all categories</div>
+            </div>
+          </div>
+          <div class="col-6 col-xl-3">
+            <div class="adm-card adm-kpi-card">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="small text-muted fw-semibold">Active Products</span>
+                <span class="adm-kpi-icon"><i class="bi bi-check2-circle"></i></span>
+              </div>
+              <div class="fs-2 fw-bold text-success" id="kpiActiveProducts">0</div>
+              <div class="small text-muted">Live on storefront</div>
+            </div>
+          </div>
+          <div class="col-6 col-xl-3">
+            <div class="adm-card adm-kpi-card">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="small text-muted fw-semibold">Out of Stock</span>
+                <span class="adm-kpi-icon"><i class="bi bi-exclamation-triangle"></i></span>
+              </div>
+              <div class="fs-2 fw-bold text-danger" id="kpiOutProducts">0</div>
+              <div class="small text-muted">Need restock</div>
+            </div>
+          </div>
+          <div class="col-6 col-xl-3">
+            <div class="adm-card adm-kpi-card">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="small text-muted fw-semibold">On Discount</span>
+                <span class="adm-kpi-icon"><i class="bi bi-tag"></i></span>
+              </div>
+              <div class="fs-2 fw-bold" style="color:var(--adm-brown);" id="kpiDiscountProducts">0</div>
+              <div class="small text-muted">Active promo pricing</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-lg-7">
+            <div class="adm-card p-4 h-100">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold mb-0">Keychain Collection Snapshot</h4>
+                <button type="button" class="btn btn-sm adm-btn-outline" data-jump-tab="products">Manage All</button>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-sm adm-table mb-0">
+                  <thead>
+                    <tr>
+                      <th>Product</th>
+                      <th>Price</th>
+                      <th>Stock</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="overviewKeychainBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-5">
+            <div class="adm-card p-4 h-100">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold mb-0">Categories Summary</h4>
+                <button type="button" class="btn btn-sm adm-btn-outline" data-jump-tab="categories">Manage</button>
+              </div>
+              <div id="overviewCategoriesList" class="d-flex flex-column gap-2"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: PRODUCTS -->
+      <section id="tab-products" class="adm-tab-pane d-none">
+        <div class="adm-card p-3 p-md-4 mb-4">
+          <div class="row g-2 align-items-center">
+            <div class="col-md-4">
+              <div class="input-group input-group-sm">
+                <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                <input type="search" id="prodSearchInput" class="form-control" placeholder="Search name or SKU...">
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <select id="prodCategoryFilter" class="form-select form-select-sm"></select>
+            </div>
+            <div class="col-6 col-md-3">
+              <select id="prodStatusFilter" class="form-select form-select-sm">
+                <option value="all">All Statuses</option>
+                <option value="Active">Active</option>
+                <option value="Draft">Draft (Unpublished)</option>
+                <option value="Out of Stock">Out of Stock</option>
+                <option value="discount">On Discount</option>
+              </select>
+            </div>
+            <div class="col-md-2 text-md-end">
+              <button type="button" class="btn btn-sm adm-btn-primary w-100" id="tableAddProductBtn">
+                <i class="bi bi-plus-lg"></i> Add Product
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="adm-card overflow-hidden">
+          <div class="table-responsive">
+            <table class="table table-hover adm-table mb-0">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Category</th>
+                  <th>Price &amp; Discount</th>
+                  <th>Stock</th>
+                  <th>Status</th>
+                  <th>Publish / Tags</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="productsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: CATEGORIES -->
+      <section id="tab-categories" class="adm-tab-pane d-none">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <p class="text-muted small mb-0">Create, edit, or remove categories and customize thumbnail images.</p>
+          <button type="button" class="btn btn-sm adm-btn-primary px-3" id="addCategoryBtn">
+            <i class="bi bi-plus-lg me-1"></i> Add Category
+          </button>
+        </div>
+        <div class="row g-3" id="categoriesGrid"></div>
+      </section>
+
+      <!-- TAB: INVENTORY -->
+      <section id="tab-inventory" class="adm-tab-pane d-none">
+        <div class="adm-card overflow-hidden">
+          <div class="p-3 border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+              <h5 class="fw-bold mb-0">Inventory Stock Control</h5>
+              <small class="text-muted">Products with 0 stock are automatically marked Out of Stock and blocked from purchase.</small>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table adm-table mb-0">
+              <thead>
+                <tr>
+                  <th>SKU</th>
+                  <th>Product</th>
+                  <th>Category</th>
+                  <th>Current Stock</th>
+                  <th>Status</th>
+                  <th>Quick Restock</th>
+                </tr>
+              </thead>
+              <tbody id="inventoryTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: DISCOUNTS -->
+      <section id="tab-discounts" class="adm-tab-pane d-none">
+        <div class="adm-card overflow-hidden">
+          <div class="p-3 border-bottom">
+            <h5 class="fw-bold mb-0">Price &amp; Discount Schedule</h5>
+            <small class="text-muted">Manage original price, discount percentage, active toggle, and promo dates.</small>
+          </div>
+          <div class="table-responsive">
+            <table class="table adm-table mb-0">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Original Price</th>
+                  <th>Discount %</th>
+                  <th>Final Price</th>
+                  <th>Schedule</th>
+                  <th>Active</th>
+                  <th class="text-end">Edit</th>
+                </tr>
+              </thead>
+              <tbody id="discountsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: CHRISTMAS EDITION MANAGEMENT -->
+      <section id="tab-christmas" class="adm-tab-pane d-none">
+        <div class="adm-card p-3 p-md-4 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div>
+            <h5 class="fw-bold mb-1">Christmas Edition Management</h5>
+            <p class="small text-muted mb-0">Add, edit, delete, reorder, or show/hide any number of Christmas Edition products synced live to Home.</p>
+          </div>
+          <button type="button" class="btn btn-sm adm-btn-primary px-3" id="addChristmasBtn" data-admin-only>
+            <i class="bi bi-plus-lg me-1"></i> Add Christmas Product
+          </button>
+        </div>
+        <div class="adm-card overflow-hidden">
+          <div class="table-responsive">
+            <table class="table table-hover adm-table mb-0">
+              <thead>
+                <tr>
+                  <th>Order</th>
+                  <th>Product</th>
+                  <th>Price</th>
+                  <th>Badge</th>
+                  <th>Visible</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="christmasTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: ARTICLE MANAGEMENT -->
+      <section id="tab-articles" class="adm-tab-pane d-none">
+        <div class="adm-card p-3 p-md-4 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div>
+            <h5 class="fw-bold mb-1">Article Page Management</h5>
+            <p class="small text-muted mb-0">Manage articles, individual cover images, display order, publication dates, and Published / Draft status.</p>
+          </div>
+          <button type="button" class="btn btn-sm adm-btn-primary px-3" id="addArticleBtn" data-admin-only>
+            <i class="bi bi-plus-lg me-1"></i> Add Article
+          </button>
+        </div>
+        <div class="adm-card overflow-hidden">
+          <div class="table-responsive">
+            <table class="table table-hover adm-table mb-0">
+              <thead>
+                <tr>
+                  <th>Order</th>
+                  <th>Article</th>
+                  <th>Category</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="articlesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: WEBSITE MEDIA MANAGEMENT -->
+      <section id="tab-media" class="adm-tab-pane d-none">
+        <div class="adm-card p-3 p-md-4 mb-3">
+          <h5 class="fw-bold mb-1">Website Section Images (Persistent Media)</h5>
+          <p class="small text-muted mb-0">Upload or replace images for Custom Order, DIY Showcase, Bouquet Warna Pilihan, and Charm &amp; Inisial. Old images stay intact until a replacement is saved.</p>
+        </div>
+        <div class="row g-3" id="siteMediaGrid"></div>
+      </section>
+
+      <!-- TAB: SETTINGS & BACKUP -->
+      <section id="tab-settings" class="adm-tab-pane d-none">
+        <div class="row g-4">
+          <div class="col-lg-6">
+            <div class="adm-card p-4 h-100">
+              <h4 class="fw-bold mb-3">Change Admin Password</h4>
+              <form id="changePasswordForm" class="d-flex flex-column gap-3">
+                <div>
+                  <label class="form-label small fw-semibold">New Password for <code>admin</code></label>
+                  <input type="password" class="form-control" id="newAdminPassword" minlength="6" placeholder="Minimum 6 characters" required>
+                </div>
+                <button type="submit" class="btn adm-btn-primary align-self-start px-4" data-admin-only>Update Password</button>
+              </form>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="adm-card p-4 h-100">
+              <h4 class="fw-bold mb-3">Database Backup &amp; Reset</h4>
+              <p class="small text-muted">Export your entire catalog (including uploaded product images) as JSON, restore a backup, or reset to the default 10 Keychain items.</p>
+              <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-sm adm-btn-outline px-3" id="exportBackupBtn">
+                  <i class="bi bi-download me-1"></i> Export JSON
+                </button>
+                <label class="btn btn-sm adm-btn-outline px-3 mb-0" data-admin-only>
+                  <i class="bi bi-upload me-1"></i> Import JSON
+                  <input type="file" id="importBackupInput" accept=".json" class="d-none">
+                </label>
+                <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" id="resetDefaultBtn" data-admin-only>
+                  <i class="bi bi-arrow-counterclockwise me-1"></i> Reset Default
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: Add / Edit Product -->
+  <div class="modal fade" id="productEditorModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content border-0 rounded-4 shadow-lg">
+        <div class="modal-header border-bottom px-4 py-3" style="background:var(--adm-ivory);">
+          <h4 class="modal-title fw-bold mb-0" id="productModalTitle">Add Product</h4>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="productEditorForm" class="modal-body p-4">
+          <input type="hidden" id="editProdId">
+          <div class="row g-4">
+            <!-- Left Column: Info, Pricing & Inventory -->
+            <div class="col-lg-7">
+              <div class="row g-3">
+                <div class="col-md-8">
+                  <label class="form-label small fw-semibold">Product Name *</label>
+                  <input type="text" class="form-control" id="editProdName" required placeholder="e.g. Teddy Bear Keychain">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label small fw-semibold">SKU / Code *</label>
+                  <input type="text" class="form-control" id="editProdSku" required placeholder="e.g. KC-001">
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label small fw-semibold">Category *</label>
+                  <select class="form-select" id="editProdCategory" required></select>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label small fw-semibold">Stock Qty *</label>
+                  <input type="number" class="form-control" id="editProdStock" min="0" value="10" required>
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label small fw-semibold">Status *</label>
+                  <select class="form-select" id="editProdStatus">
+                    <option value="Active">Active</option>
+                    <option value="Draft">Draft</option>
+                    <option value="Out of Stock">Out of Stock</option>
+                  </select>
+                </div>
+
+                <div class="col-12">
+                  <label class="form-label small fw-semibold">Short Description</label>
+                  <textarea class="form-control" id="editProdShortDesc" rows="2" placeholder="Short summary shown on product card or detail view"></textarea>
+                </div>
+
+                <!-- Price & Discount Box -->
+                <div class="col-12">
+                  <div class="adm-price-calc-box">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                      <span class="fw-bold small"><i class="bi bi-percent me-1"></i> Price &amp; Discount Management</span>
+                      <div class="form-check form-switch mb-0">
+                        <input class="form-check-input" type="checkbox" id="editProdDiscActive">
+                        <label class="form-check-label small fw-semibold" for="editProdDiscActive">Activate Discount</label>
+                      </div>
+                    </div>
+                    <div class="row g-2 align-items-end">
+                      <div class="col-sm-4">
+                        <label class="form-label small mb-1">Original Price (Rp) *</label>
+                        <input type="number" class="form-control form-control-sm" id="editProdOrigPrice" min="0" step="500" required>
+                      </div>
+                      <div class="col-sm-4">
+                        <label class="form-label small mb-1">Discount (%)</label>
+                        <input type="number" class="form-control form-control-sm" id="editProdDiscPct" min="0" max="95" value="0">
+                      </div>
+                      <div class="col-sm-4">
+                        <label class="form-label small mb-1">Final Price (Auto)</label>
+                        <div class="form-control form-control-sm bg-white fw-bold" id="editProdFinalPriceDisplay" style="color:var(--adm-brown);">Rp 0</div>
+                      </div>
+                      <div class="col-sm-6">
+                        <label class="form-label small mb-1">Start Date (Optional)</label>
+                        <input type="date" class="form-control form-control-sm" id="editProdDiscStart">
+                      </div>
+                      <div class="col-sm-6">
+                        <label class="form-label small mb-1">End Date (Optional)</label>
+                        <input type="date" class="form-control form-control-sm" id="editProdDiscEnd">
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Visibility & Highlights -->
+                <div class="col-12 d-flex flex-wrap gap-4 pt-1">
+                  <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="editProdPublished" checked>
+                    <label class="form-check-label small fw-semibold" for="editProdPublished">Published to Customers</label>
+                  </div>
+                  <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="editProdFeatured">
+                    <label class="form-check-label small fw-semibold" for="editProdFeatured">Featured</label>
+                  </div>
+                  <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="editProdBestSeller">
+                    <label class="form-check-label small fw-semibold" for="editProdBestSeller">Best Seller</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: Multi-Image Manager -->
+            <div class="col-lg-5">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <label class="form-label small fw-bold mb-0">Product Images (Preview, Main, Order &amp; Alt)</label>
+                <label class="btn btn-sm adm-btn-primary px-3 mb-0" style="cursor:pointer;">
+                  <i class="bi bi-cloud-upload me-1"></i> Upload
+                  <input type="file" id="productImageUploadInput" accept="image/*" multiple class="d-none">
+                </label>
+              </div>
+              <p class="small text-muted mb-2">Upload multiple photos from your device, select a main photo, reorder, or edit alt text.</p>
+              <div id="modalImagesList" class="d-flex flex-column gap-2" style="max-height:380px; overflow-y:auto;"></div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+            <button type="button" class="btn adm-btn-outline px-4" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn adm-btn-primary px-4">Save Product</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Add / Edit Category -->
+  <div class="modal fade" id="categoryEditorModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 rounded-4 shadow-lg">
+        <div class="modal-header border-bottom px-4 py-3" style="background:var(--adm-ivory);">
+          <h5 class="modal-title fw-bold mb-0" id="categoryModalTitle">Add Category</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="categoryEditorForm" class="modal-body p-4 d-flex flex-column gap-3">
+          <input type="hidden" id="editCatId">
+          <input type="hidden" id="editCatSlug">
+          <div>
+            <label class="form-label small fw-semibold">Category Name *</label>
+            <input type="text" class="form-control" id="editCatName" required>
+          </div>
+          <div>
+            <label class="form-label small fw-semibold">Subtitle</label>
+            <input type="text" class="form-control" id="editCatSubtitle" placeholder="e.g. Gantungan Kunci">
+          </div>
+          <div>
+            <label class="form-label small fw-semibold">Description</label>
+            <textarea class="form-control" id="editCatDesc" rows="2"></textarea>
+          </div>
+          <div>
+            <label class="form-label small fw-semibold">Thumbnail Image</label>
+            <div class="d-flex align-items-center gap-3">
+              <img id="editCatThumbPreview" src="" alt="Preview" class="adm-img-preview">
+              <label class="btn btn-sm adm-btn-outline px-3 mb-0" style="cursor:pointer;">
+                <i class="bi bi-image me-1"></i> Upload Thumbnail
+                <input type="file" id="catThumbUploadInput" accept="image/*" class="d-none">
+              </label>
+            </div>
+          </div>
+          <div class="d-flex justify-content-end gap-2 pt-2">
+            <button type="button" class="btn adm-btn-outline px-3" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn adm-btn-primary px-4">Save Category</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Add / Edit Christmas Product -->
+  <div class="modal fade" id="christmasEditorModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content border-0 rounded-4 shadow-lg">
+        <div class="modal-header border-bottom px-4 py-3" style="background:var(--adm-ivory);">
+          <h5 class="modal-title fw-bold mb-0" id="christmasModalTitle">Add Christmas Product</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="christmasEditorForm" class="modal-body p-4">
+          <input type="hidden" id="editXmasId">
+          <div class="row g-3">
+            <div class="col-md-8">
+              <label class="form-label small fw-semibold">Product Name *</label>
+              <input type="text" class="form-control" id="editXmasName" required placeholder="e.g. Mini Fuzzy Christmas Tree">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Display Order</label>
+              <input type="number" class="form-control" id="editXmasOrder" min="1" value="1" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Price (Rp, 0 = Coming Soon)</label>
+              <input type="number" class="form-control" id="editXmasPrice" min="0" step="500" value="0">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Status Badge</label>
+              <input type="text" class="form-control" id="editXmasBadge" value="Coming Soon" placeholder="Coming Soon / Limited">
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-semibold">Description *</label>
+              <textarea class="form-control" id="editXmasDesc" rows="2" required></textarea>
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-semibold">Product Image (Preview before saving)</label>
+              <div class="d-flex flex-wrap align-items-center gap-3 p-3 rounded-3" style="background:var(--adm-ivory); border:1px solid var(--adm-border);">
+                <img id="editXmasImgPreview" src="" alt="Preview" style="width:96px;height:96px;object-fit:contain;background:#fff;border-radius:12px;border:1px solid var(--adm-border);padding:4px;">
+                <div class="d-flex flex-column gap-2 flex-grow-1">
+                  <div class="d-flex flex-wrap gap-2">
+                    <label class="btn btn-sm adm-btn-primary px-3 mb-0" style="cursor:pointer;">
+                      <i class="bi bi-cloud-upload me-1"></i> Upload / Replace Photo
+                      <input type="file" id="xmasImgUploadInput" accept="image/*" class="d-none">
+                    </label>
+                    <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" id="xmasImgRemoveBtn">
+                      <i class="bi bi-trash3 me-1"></i> Remove Photo
+                    </button>
+                  </div>
+                  <input type="text" class="form-control form-control-sm" id="editXmasImgAlt" placeholder="Image description (alt text)">
+                </div>
+              </div>
+            </div>
+            <div class="col-12">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="editXmasActive" checked>
+                <label class="form-check-label small fw-semibold" for="editXmasActive">Active (Show on Website)</label>
+              </div>
+            </div>
+          </div>
+          <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+            <button type="button" class="btn adm-btn-outline px-3" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn adm-btn-primary px-4">Save Christmas Product</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Add / Edit Article -->
+  <div class="modal fade" id="articleEditorModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content border-0 rounded-4 shadow-lg">
+        <div class="modal-header border-bottom px-4 py-3" style="background:var(--adm-ivory);">
+          <h5 class="modal-title fw-bold mb-0" id="articleModalTitle">Add Article</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="articleEditorForm" class="modal-body p-4">
+          <input type="hidden" id="editArtId">
+          <div class="row g-3">
+            <div class="col-md-8">
+              <label class="form-label small fw-semibold">Article Title *</label>
+              <input type="text" class="form-control" id="editArtTitle" required placeholder="Enter article title">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Category Label</label>
+              <input type="text" class="form-control" id="editArtCategory" value="Article" placeholder="Brand Story / Inspiration">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Status</label>
+              <select class="form-select" id="editArtStatus">
+                <option value="Published">Published</option>
+                <option value="Draft">Draft</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Publication Date</label>
+              <input type="date" class="form-control" id="editArtDate">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Display Order</label>
+              <input type="number" class="form-control" id="editArtOrder" min="1" value="1">
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-semibold">Summary / Short Description *</label>
+              <textarea class="form-control" id="editArtSummary" rows="2" required></textarea>
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-semibold">Full Article Content *</label>
+              <textarea class="form-control" id="editArtContent" rows="4" required></textarea>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Button Label</label>
+              <input type="text" class="form-control" id="editArtCtaLabel" value="Lihat Koleksi Shop">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Button Link URL</label>
+              <input type="text" class="form-control" id="editArtCtaUrl" value="../shop/index.html">
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-semibold">Article Cover Image (Individual per article)</label>
+              <div class="d-flex flex-wrap align-items-center gap-3 p-3 rounded-3" style="background:var(--adm-ivory); border:1px solid var(--adm-border);">
+                <img id="editArtImgPreview" src="" alt="Preview" style="width:96px;height:96px;object-fit:contain;background:#fff;border-radius:12px;border:1px solid var(--adm-border);padding:4px;">
+                <div class="d-flex flex-column gap-2 flex-grow-1">
+                  <div class="d-flex flex-wrap gap-2">
+                    <label class="btn btn-sm adm-btn-primary px-3 mb-0" style="cursor:pointer;">
+                      <i class="bi bi-cloud-upload me-1"></i> Upload / Replace Cover
+                      <input type="file" id="artImgUploadInput" accept="image/*" class="d-none">
+                    </label>
+                    <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" id="artImgRemoveBtn">
+                      <i class="bi bi-trash3 me-1"></i> Remove Photo
+                    </button>
+                  </div>
+                  <input type="text" class="form-control form-control-sm" id="editArtImgAlt" placeholder="Image alt text">
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+            <button type="button" class="btn adm-btn-outline px-3" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn adm-btn-primary px-4">Save Article</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Confirm Action -->
+  <div class="modal fade" id="confirmActionModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content border-0 rounded-4 shadow-lg p-3 text-center">
+        <div class="modal-body">
+          <i class="bi bi-exclamation-circle text-danger fs-1 mb-2 d-block"></i>
+          <h5 class="fw-bold mb-2" id="confirmModalTitle">Confirm Delete</h5>
+          <p class="small text-muted mb-4" id="confirmModalMessage">Are you sure?</p>
+          <div class="d-flex justify-content-center gap-2">
+            <button type="button" class="btn btn-sm adm-btn-outline px-3" data-bs-dismiss="modal">Cancel</button>
+            <button type="button" class="btn btn-sm btn-danger rounded-pill px-3" id="confirmModalProceedBtn">Yes, Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" id="adminToastContainer" style="z-index:1090;"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/store-db.js"></script>
+  <script src="../assets/js/admin.js"></script>
+</body>
+</html>

@@ -8,10 +8,66 @@
   const currentPage = document.body.dataset.page || 'home';
   const cfg = window.TINYCO_CONFIG;
 
+  const ICON_SVG = {
+    brushSparkle: `<svg class="tiny-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.37 2.63 14 7l-1.59-1.59a2 2 0 0 0-2.82 0L8 7l9 9 1.59-1.59a2 2 0 0 0 0-2.82L17 10l4.37-4.37a2.12 2.12 0 1 0-3-3Z"/><path d="M9 8c-2 3-4 3.5-7 4l8 10c2-1 6-5 6-7"/><path d="M5 3v4M3 5h4"/></svg>`,
+    scissors: `<svg class="tiny-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/></svg>`,
+    bookOpen: `<svg class="tiny-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`,
+    newspaper: `<svg class="tiny-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>`,
+    lightbulb: `<svg class="tiny-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>`,
+    bookmark: `<svg class="tiny-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>`
+  };
+
   let deferredInstallPrompt = null;
+  let liveProducts = [];
+  let liveCategories = [];
+  let liveChristmas = [];
+  let liveSiteMedia = {};
 
   function assetPath(rel) {
+    if (!rel) return root + 'assets/images/cat-keychain.svg';
+    if (rel.startsWith('data:') || rel.startsWith('http') || rel.startsWith('../')) return rel;
     return root + rel;
+  }
+
+  function getActiveCategories() {
+    return liveCategories.length ? liveCategories : window.TINYCO_CATEGORIES || [];
+  }
+
+  function getActiveProducts() {
+    return liveProducts;
+  }
+
+  function getCategoryLabel(slug) {
+    const found = getActiveCategories().find((c) => c.slug === slug || c.id === slug);
+    return found ? found.name : slug;
+  }
+
+  function getProductPricing(p) {
+    if (window.TinycoDB && typeof window.TinycoDB.computePricing === 'function') {
+      return window.TinycoDB.computePricing(p);
+    }
+    const orig = Number(p.originalPrice || 0);
+    const price = Number(p.price || orig);
+    return {
+      originalPrice: orig,
+      finalPrice: price,
+      discountPercent: orig > price ? Math.round(((orig - price) / orig) * 100) : 0,
+      hasDiscount: orig > price
+    };
+  }
+
+  function getProductMainImg(p) {
+    if (window.TinycoDB && typeof window.TinycoDB.getMainImage === 'function') {
+      return window.TinycoDB.getMainImage(p);
+    }
+    return { src: p.image || 'assets/images/cat-keychain.svg', alt: p.name };
+  }
+
+  function isProductAvailable(p) {
+    if (window.TinycoDB && typeof window.TinycoDB.isAvailableForPurchase === 'function') {
+      return window.TinycoDB.isAvailableForPurchase(p);
+    }
+    return p.status !== 'Out of Stock' && Number(p.stock ?? 1) > 0;
   }
 
   function pagePath(slug) {
@@ -43,21 +99,32 @@
   }
 
   function addToCart(productId, qty = 1, note = '') {
-    const product = window.TINYCO_PRODUCTS.find((p) => p.id === productId);
+    const product = getActiveProducts().find((p) => p.id === productId);
     if (!product) return;
+
+    if (!isProductAvailable(product)) {
+      showToast(`Maaf, "${product.name}" sedang habis (Out of Stock).`);
+      return;
+    }
+
+    const pricing = getProductPricing(product);
+    const mainImg = getProductMainImg(product);
+    const catLabel = getCategoryLabel(product.category);
 
     const cart = getCart();
     const existing = cart.find((item) => item.id === productId && (item.note || '') === (note || ''));
     if (existing) {
       existing.qty += qty;
+      existing.price = pricing.finalPrice;
+      existing.originalPrice = pricing.originalPrice;
     } else {
       cart.push({
         id: product.id,
         name: product.name,
-        categoryLabel: product.categoryLabel,
-        price: product.price,
-        originalPrice: product.originalPrice,
-        image: product.image,
+        categoryLabel: catLabel,
+        price: pricing.finalPrice,
+        originalPrice: pricing.originalPrice,
+        image: mainImg.src,
         qty: qty,
         note: note
       });
@@ -154,29 +221,33 @@
                 .join('')}
               <li class="nav-item dropdown">
                 <a class="nav-link tiny-nav-link dropdown-toggle ${
-                  window.TINYCO_CATEGORIES.some((c) => c.slug === currentPage) ? 'active' : ''
+                  getActiveCategories().some((c) => c.slug === currentPage) ? 'active' : ''
                 }" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                   Kategori
                 </a>
                 <ul class="dropdown-menu border-0 shadow-lg rounded-4 p-2">
-                  ${window.TINYCO_CATEGORIES.map(
-                    (cat) => `
+                  ${getActiveCategories()
+                    .map((cat) => {
+                      const knownPages = ['keychains', 'mirror', 'bros', 'clawclip', 'hairclip', 'hairband', 'bouquet'];
+                      const href = knownPages.includes(cat.slug) ? pagePath(cat.slug) : pagePath('shop') + '?cat=' + encodeURIComponent(cat.slug);
+                      return `
                     <li>
                       <a class="dropdown-item rounded-3 py-2 d-flex justify-content-between align-items-center ${
                         currentPage === cat.slug ? 'active bg-danger-subtle text-dark fw-semibold' : ''
-                      }" href="${pagePath(cat.slug)}">
+                      }" href="${href}">
                         <span>${cat.name}</span>
-                        <small class="text-muted ms-3">${cat.subtitle}</small>
+                        <small class="text-muted ms-3">${cat.subtitle || ''}</small>
                       </a>
-                    </li>`
-                  ).join('')}
+                    </li>`;
+                    })
+                    .join('')}
                 </ul>
               </li>
             </ul>
 
             <div class="d-flex align-items-center gap-2 mt-2 mt-lg-0">
               <button type="button" class="btn btn-sm btn-tiny-outline btn-pop" data-open-custom>
-                <i class="bi bi-palette2 me-1"></i> Custom
+                ${ICON_SVG.brushSparkle} <span class="ms-1">Custom</span>
               </button>
               <a href="${pagePath('cart')}" class="btn btn-sm btn-tiny-primary btn-pop d-none d-lg-inline-flex align-items-center gap-2">
                 <i class="bi bi-bag-heart-fill"></i>
@@ -224,7 +295,7 @@
               </p>
               <div class="d-flex flex-wrap gap-2">
                 <button type="button" class="btn btn-sm btn-tiny-blush btn-pop" id="footerArticleBtn">
-                  <i class="bi bi-journal-richtext me-1"></i> Baca Artikel Tinyco
+                  ${ICON_SVG.bookOpen} <span class="ms-1">Baca Artikel Tinyco</span>
                 </button>
                 <button type="button" class="btn btn-sm btn-outline-light rounded-pill btn-pop d-none" id="pwaInstallBtn">
                   <i class="bi bi-download me-1"></i> Install App
@@ -242,15 +313,20 @@
                 <li><a href="${pagePath('cart')}">Cart</a></li>
                 <li><a href="${pagePath('contact')}">Contact</a></li>
                 <li><a href="${pagePath('sample-page')}">More</a></li>
+                <li><a href="${pagePath('admin')}">Admin Dashboard</a></li>
               </ul>
             </div>
 
             <div class="col-lg-3 col-md-6 col-6">
               <h6 class="fw-bold mb-3">Kategori</h6>
               <ul class="list-unstyled small d-flex flex-column gap-2">
-                ${window.TINYCO_CATEGORIES.map(
-                  (c) => `<li><a href="${pagePath(c.slug)}">${c.name} <span class="opacity-50">(${c.subtitle})</span></a></li>`
-                ).join('')}
+                ${getActiveCategories()
+                  .map((c) => {
+                    const knownPages = ['keychains', 'mirror', 'bros', 'clawclip', 'hairclip', 'hairband', 'bouquet'];
+                    const href = knownPages.includes(c.slug) ? pagePath(c.slug) : pagePath('shop') + '?cat=' + encodeURIComponent(c.slug);
+                    return `<li><a href="${href}">${c.name} <span class="opacity-50">${c.subtitle ? '(' + c.subtitle + ')' : ''}</span></a></li>`;
+                  })
+                  .join('')}
               </ul>
             </div>
 
@@ -310,7 +386,10 @@
           <div class="modal-content border-0 rounded-4 overflow-hidden shadow-lg">
             <div class="modal-header border-0 px-4 pt-4 pb-2" style="background: linear-gradient(135deg, #F2D7DB, #D88C9A);">
               <div>
-                <span class="tiny-pill-tag mb-2">Brand Story</span>
+                <span class="tiny-pill-tag mb-2">
+                  <img src="${assetPath('assets/images/tinyco-logo.png')}" alt="Tinyco Logo" style="height:18px;width:auto;object-fit:contain;">
+                  Brand Story &amp; Artikel
+                </span>
                 <h3 class="modal-title fw-bold mb-0" id="tinyArticleModalLabel">Tentang Tinyco: Hangatnya Karya Kawat Bulu dari Solo</h3>
               </div>
               <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -318,9 +397,15 @@
             <div class="modal-body p-4">
               <div class="row g-4 align-items-center mb-3">
                 <div class="col-md-5 text-center">
-                  <img src="${assetPath('assets/images/hero-craft.svg')}" alt="Tinyco Craft Story" class="img-fluid rounded-4 shadow-sm">
+                  <div class="p-3 rounded-4 shadow-sm" style="background:#FAF7F2; border:1px solid var(--tiny-border);">
+                    <img src="${assetPath('assets/images/tinyco-logo.png')}" alt="Tinyco Official Logo" class="img-fluid" style="max-height:180px; width:100%; object-fit:contain; object-position:center center;">
+                  </div>
                 </div>
                 <div class="col-md-7">
+                  <div class="d-inline-flex align-items-center gap-2 small fw-semibold mb-2" style="color:var(--tiny-burgundy);">
+                    <img src="${assetPath('assets/images/tinyco-logo.png')}" alt="Tinyco" style="height:16px;width:auto;object-fit:contain;">
+                    <span>Berita &amp; Cerita Studio</span>
+                  </div>
                   <p class="mb-2">
                     <strong>Tinyco</strong> lahir dari kecintaan terhadap kerajinan tangan (<em>DIY craft</em>) menggunakan kawat bulu (<em>chenille stem</em>) yang lembut, lentur, dan penuh warna.
                   </p>
@@ -333,17 +418,23 @@
                 </div>
               </div>
               <div class="p-3 rounded-4" style="background:#FDF7F8; border:1px dashed rgba(90,15,26,0.28);">
-                <h6 class="fw-bold mb-2"><i class="bi bi-heart-pulse me-1"></i> Kenapa Memilih Karya Tinyco?</h6>
+                <h6 class="fw-bold mb-2 d-flex align-items-center gap-2">
+                  <img src="${assetPath('assets/images/tinyco-logo.png')}" alt="Tinyco" style="height:18px;width:auto;object-fit:contain;">
+                  <span>Kenapa Memilih Karya Tinyco?</span>
+                </h6>
                 <div class="row g-2 small">
-                  <div class="col-sm-4"><i class="bi bi-check2-circle text-success me-1"></i> 100% Handmade &amp; Rapi</div>
-                  <div class="col-sm-4"><i class="bi bi-check2-circle text-success me-1"></i> Bebas Request Warna</div>
-                  <div class="col-sm-4"><i class="bi bi-check2-circle text-success me-1"></i> Harga Ramah Pelajar</div>
+                  <div class="col-sm-4 d-flex align-items-center gap-2"><img src="${assetPath('assets/images/tinyco-logo.png')}" alt="Tinyco" style="height:14px;width:auto;object-fit:contain;"> 100% Handmade &amp; Rapi</div>
+                  <div class="col-sm-4 d-flex align-items-center gap-2"><img src="${assetPath('assets/images/tinyco-logo.png')}" alt="Tinyco" style="height:14px;width:auto;object-fit:contain;"> Bebas Request Warna</div>
+                  <div class="col-sm-4 d-flex align-items-center gap-2"><img src="${assetPath('assets/images/tinyco-logo.png')}" alt="Tinyco" style="height:14px;width:auto;object-fit:contain;"> Harga Ramah Pelajar</div>
                 </div>
               </div>
             </div>
             <div class="modal-footer border-0 px-4 pb-4 pt-0 justify-content-between">
-              <a href="${pagePath('product')}" class="btn btn-tiny-outline btn-pop">Eksplor Our Product</a>
-              <a href="${pagePath('shop')}" class="btn btn-tiny-primary btn-pop">Belanja di Shop</a>
+              <a href="${pagePath('article')}" class="btn btn-tiny-blush btn-pop">Halaman Artikel</a>
+              <div class="d-flex gap-2">
+                <a href="${pagePath('product')}" class="btn btn-tiny-outline btn-pop">Eksplor Our Product</a>
+                <a href="${pagePath('shop')}" class="btn btn-tiny-primary btn-pop">Belanja di Shop</a>
+              </div>
             </div>
           </div>
         </div>
@@ -356,8 +447,9 @@
             <div class="modal-body p-0">
               <button type="button" class="btn-close position-absolute top-0 end-0 m-3 z-3" data-bs-dismiss="modal" aria-label="Close"></button>
               <div class="row g-0">
-                <div class="col-md-5 d-flex align-items-center justify-content-center p-4" style="background: linear-gradient(150deg, #F2D7DB, #FFFFFF);">
-                  <img id="modalProdImg" src="" alt="" class="img-fluid" style="max-height: 260px;">
+                <div class="col-md-5 d-flex flex-column align-items-center justify-content-center p-4" style="background: linear-gradient(150deg, #F2D7DB, #FFFFFF);">
+                  <img id="modalProdImg" src="" alt="" class="img-fluid rounded-3" style="max-height: 240px; object-fit: contain;">
+                  <div id="modalProdThumbs" class="d-flex flex-wrap gap-2 justify-content-center mt-2"></div>
                 </div>
                 <div class="col-md-7 p-4 d-flex flex-column justify-content-between">
                   <div>
@@ -410,14 +502,14 @@
           <div class="modal-content border-0 rounded-4 overflow-hidden shadow-lg">
             <div class="modal-header border-0 px-4 pt-4 pb-2" style="background: linear-gradient(120deg, #D88C9A, #F2D7DB);">
               <div>
-                <span class="tiny-pill-tag mb-1">Custom Studio</span>
+                <span class="tiny-pill-tag mb-1">${ICON_SVG.brushSparkle} Custom Studio</span>
                 <h4 class="modal-title fw-bold mb-0">Pesan Custom Aksesoris Kawat Bulu</h4>
               </div>
               <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body p-4">
               <div class="alert border-0 rounded-4 mb-4" style="background:#FDF7F8; border-left:4px solid #5A0F1A !important;">
-                <h6 class="fw-bold mb-1"><i class="bi bi-sticky me-1"></i> Note &amp; Panduan Custom:</h6>
+                <h6 class="fw-bold mb-1 d-flex align-items-center gap-2">${ICON_SVG.brushSparkle} <span>Note &amp; Panduan Custom:</span></h6>
                 <ul class="small mb-0 ps-3">
                   <li>Bisa pilih jenis produk (Keychain, Mirror, Bros, Clawclip, Hairclip, Hairband, atau Bouquet).</li>
                   <li>Bebas request kombinasi warna (contoh: Burgundy + Blush Pink, Biru Denim + Cream).</li>
@@ -429,19 +521,19 @@
               <div class="row g-2 mb-4">
                 <div class="col-4">
                   <div class="p-2 rounded-3 text-center bg-light border">
-                    <img src="${assetPath('assets/images/custom-sample.svg')}" alt="Contoh Gift Box Custom" class="img-fluid rounded-2 mb-1" style="height:82px;object-fit:contain;">
-                    <div class="small fw-semibold">Custom Gift Set</div>
+                    <img id="modalCustomSampleImg1" src="${assetPath(liveSiteMedia.customOrder?.src || 'assets/images/custom-order.jpg')}" alt="Contoh Custom Order" class="img-fluid rounded-2 mb-1" style="height:82px;width:100%;object-fit:contain;object-position:center center;">
+                    <div class="small fw-semibold">Custom Order</div>
                   </div>
                 </div>
                 <div class="col-4">
                   <div class="p-2 rounded-3 text-center bg-light border">
-                    <img src="${assetPath('assets/images/cat-bouquet.svg')}" alt="Contoh Buket Custom" class="img-fluid rounded-2 mb-1" style="height:82px;object-fit:contain;">
+                    <img id="modalCustomSampleImg2" src="${assetPath(liveSiteMedia.bouquetWarna?.src || 'assets/images/bouquet-warna.jpg')}" alt="Bouquet Warna Pilihan" class="img-fluid rounded-2 mb-1" style="height:82px;width:100%;object-fit:contain;object-position:center center;">
                     <div class="small fw-semibold">Bouquet Warna Pilihan</div>
                   </div>
                 </div>
                 <div class="col-4">
                   <div class="p-2 rounded-3 text-center bg-light border">
-                    <img src="${assetPath('assets/images/cat-keychain.svg')}" alt="Contoh Keychain Custom" class="img-fluid rounded-2 mb-1" style="height:82px;object-fit:contain;">
+                    <img id="modalCustomSampleImg3" src="${assetPath(liveSiteMedia.charmInisial?.src || 'assets/images/charm-inisial.jpg')}" alt="Charm &amp; Inisial" class="img-fluid rounded-2 mb-1" style="height:82px;width:100%;object-fit:contain;object-position:center center;">
                     <div class="small fw-semibold">Charm &amp; Inisial</div>
                   </div>
                 </div>
@@ -514,24 +606,57 @@
   }
 
   function openProductModal(productId) {
-    const product = window.TINYCO_PRODUCTS.find((p) => p.id === productId);
+    const product = getActiveProducts().find((p) => p.id === productId);
     if (!product) return;
     ensureGlobalModals();
 
-    document.getElementById('modalProdImg').src = assetPath(product.image);
-    document.getElementById('modalProdImg').alt = product.name;
-    document.getElementById('modalProdCat').textContent = product.categoryLabel;
+    const pricing = getProductPricing(product);
+    const mainImg = getProductMainImg(product);
+    const available = isProductAvailable(product);
+    const imgs = Array.isArray(product.images) && product.images.length ? product.images : [mainImg];
+
+    const heroImg = document.getElementById('modalProdImg');
+    heroImg.src = assetPath(mainImg.src);
+    heroImg.alt = mainImg.alt || product.name;
+
+    const thumbWrap = document.getElementById('modalProdThumbs');
+    if (thumbWrap) {
+      thumbWrap.innerHTML =
+        imgs.length > 1
+          ? imgs
+              .map(
+                (im, idx) =>
+                  `<img src="${assetPath(im.src)}" alt="${im.alt || product.name}" data-modal-thumb="${idx}" style="width:44px;height:44px;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid ${
+                    im.src === mainImg.src ? 'var(--tiny-burgundy)' : 'transparent'
+                  };">`
+              )
+              .join('')
+          : '';
+      thumbWrap.querySelectorAll('[data-modal-thumb]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const t = imgs[Number(el.dataset.modalThumb)];
+          if (t) {
+            heroImg.src = assetPath(t.src);
+            heroImg.alt = t.alt || product.name;
+          }
+        });
+      });
+    }
+
+    document.getElementById('modalProdCat').textContent = getCategoryLabel(product.category);
     document.getElementById('modalProdName').textContent = product.name;
-    document.getElementById('modalProdOrig').textContent = formatRupiah(product.originalPrice);
-    document.getElementById('modalProdPrice').textContent = formatRupiah(product.price);
-    const pct = discountPercent(product.originalPrice, product.price);
-    document.getElementById('modalProdDisc').textContent = pct > 0 ? `Hemat ${pct}%` : '';
-    document.getElementById('modalProdDesc').textContent = product.shortDesc;
-    document.getElementById('modalProdDetails').textContent = product.details;
+    const origEl = document.getElementById('modalProdOrig');
+    origEl.textContent = pricing.hasDiscount ? formatRupiah(pricing.originalPrice) : '';
+    document.getElementById('modalProdPrice').textContent = formatRupiah(pricing.finalPrice);
+    document.getElementById('modalProdDisc').textContent = pricing.hasDiscount ? `Hemat ${pricing.discountPercent}%` : '';
+    document.getElementById('modalProdDesc').textContent = product.shortDesc || '';
+    document.getElementById('modalProdDetails').textContent =
+      (product.details || '') + (product.sku ? ` (SKU: ${product.sku} · Stok: ${product.stock ?? 0})` : '');
     document.getElementById('modalProdBadge').classList.toggle('d-none', !product.isBestSeller);
 
     const qtyInput = document.getElementById('modalQtyInput');
     qtyInput.value = 1;
+    qtyInput.max = Math.max(1, Number(product.stock) || 1);
 
     document.getElementById('modalQtyMinus').onclick = () => {
       const val = parseInt(qtyInput.value, 10) || 1;
@@ -539,13 +664,19 @@
     };
     document.getElementById('modalQtyPlus').onclick = () => {
       const val = parseInt(qtyInput.value, 10) || 1;
-      qtyInput.value = val + 1;
+      if (val < (Number(product.stock) || 50)) qtyInput.value = val + 1;
     };
 
     const modalEl = document.getElementById('tinyProductModal');
     const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
 
-    document.getElementById('modalAddToCartBtn').onclick = () => {
+    const addBtn = document.getElementById('modalAddToCartBtn');
+    addBtn.disabled = !available;
+    addBtn.innerHTML = available
+      ? '<i class="bi bi-bag-plus me-1"></i> Masukkan Keranjang'
+      : '<i class="bi bi-x-circle me-1"></i> Out of Stock';
+
+    addBtn.onclick = () => {
       const qty = Math.max(1, parseInt(qtyInput.value, 10) || 1);
       addToCart(product.id, qty);
       modal.hide();
@@ -565,36 +696,45 @@
      Reusable Product Card HTML Builder
      ======================================================================== */
   function createProductCardHTML(product) {
-    const pct = discountPercent(product.originalPrice, product.price);
+    const pricing = getProductPricing(product);
+    const mainImg = getProductMainImg(product);
+    const catLabel = getCategoryLabel(product.category);
+    const available = isProductAvailable(product);
     return `
       <div class="col-6 col-sm-4 col-md-3 col-xl-3">
-        <div class="card-pop product-card-compact h-100 d-flex flex-column">
+        <div class="card-pop product-card-compact h-100 d-flex flex-column ${available ? '' : 'opacity-75'}">
           <div class="product-thumb-wrap" data-product-open="${product.id}">
-            ${pct > 0 ? `<span class="badge-discount">-${pct}%</span>` : ''}
-            ${product.isBestSeller ? `<span class="badge-bestseller"><i class="bi bi-star-fill me-1"></i>Best</span>` : ''}
-            <img src="${assetPath(product.image)}" alt="${product.name}" loading="lazy">
+            ${pricing.hasDiscount ? `<span class="badge-discount">-${pricing.discountPercent}%</span>` : ''}
+            ${
+              !available
+                ? `<span class="badge-bestseller bg-danger text-white">Out of Stock</span>`
+                : product.isBestSeller
+                  ? `<span class="badge-bestseller"><i class="bi bi-star-fill me-1"></i>Best</span>`
+                  : ''
+            }
+            <img src="${assetPath(mainImg.src)}" alt="${mainImg.alt || product.name}" loading="lazy">
             <span class="quick-pop-pill"><i class="bi bi-eye me-1"></i>Detail</span>
           </div>
           <div class="card-body-compact d-flex flex-column flex-grow-1 justify-content-between">
             <div>
               <div class="d-flex justify-content-between align-items-center mb-1">
                 <a href="${pagePath(product.category)}" class="prod-cat-label fw-semibold text-uppercase" style="color:var(--tiny-burgundy);">
-                  ${product.categoryLabel}
+                  ${catLabel}
                 </a>
               </div>
               <h6 class="prod-title fw-bold" style="cursor:pointer;" data-product-open="${product.id}">${product.name}</h6>
               <p class="prod-desc text-muted">
-                ${product.shortDesc}
+                ${product.shortDesc || ''}
               </p>
             </div>
             <div>
               <div class="mb-2">
-                <span class="price-original">${formatRupiah(product.originalPrice)}</span>
-                <span class="price-discount d-inline-block">${formatRupiah(product.price)}</span>
+                ${pricing.hasDiscount ? `<span class="price-original">${formatRupiah(pricing.originalPrice)}</span>` : ''}
+                <span class="price-discount d-inline-block">${formatRupiah(pricing.finalPrice)}</span>
               </div>
               <div class="d-grid">
-                <button type="button" class="btn btn-tiny-primary btn-pop btn-add-compact" data-add-cart="${product.id}">
-                  <i class="bi bi-bag-plus me-1"></i> Keranjang
+                <button type="button" class="btn btn-tiny-primary btn-pop btn-add-compact" data-add-cart="${product.id}" ${available ? '' : 'disabled'}>
+                  <i class="bi ${available ? 'bi-bag-plus' : 'bi-x-circle'} me-1"></i> ${available ? 'Keranjang' : 'Stok Habis'}
                 </button>
               </div>
             </div>
@@ -607,16 +747,20 @@
   function renderCategoriesGrid(containerId) {
     const el = document.getElementById(containerId);
     if (!el) return;
-    el.innerHTML = window.TINYCO_CATEGORIES.map(
-      (cat) => `
+    const knownPages = ['keychains', 'mirror', 'bros', 'clawclip', 'hairclip', 'hairband', 'bouquet'];
+    el.innerHTML = getActiveCategories()
+      .map((cat) => {
+        const href = knownPages.includes(cat.slug) ? pagePath(cat.slug) : pagePath('shop') + '?cat=' + encodeURIComponent(cat.slug);
+        return `
       <div class="col-6 col-sm-4 col-md-3 col-lg">
-        <a href="${pagePath(cat.slug)}" class="category-card text-decoration-none">
+        <a href="${href}" class="category-card text-decoration-none">
           <img src="${assetPath(cat.image)}" alt="${cat.name}">
           <h6 class="mb-0">${cat.name}</h6>
-          <small class="text-muted" style="font-size:0.76rem;">${cat.subtitle}</small>
+          <small class="text-muted" style="font-size:0.76rem;">${cat.subtitle || ''}</small>
         </a>
-      </div>`
-    ).join('');
+      </div>`;
+      })
+      .join('');
   }
 
   function renderProductsInto(containerId, products) {
@@ -867,47 +1011,58 @@
 
     let activeCat = new URLSearchParams(window.location.search).get('cat') || 'all';
 
-    const pills = [{ id: 'all', name: 'Semua Produk' }, ...window.TINYCO_CATEGORIES];
-    filterWrap.innerHTML = pills
-      .map(
-        (p) =>
-          `<button type="button" class="filter-pill ${activeCat === p.id ? 'active' : ''}" data-filter-cat="${p.id}">${p.name}</button>`
-      )
-      .join('');
+    function renderFilterPills() {
+      const pills = [{ id: 'all', slug: 'all', name: 'Semua Produk' }, ...getActiveCategories()];
+      filterWrap.innerHTML = pills
+        .map((p) => {
+          const slug = p.slug || p.id;
+          return `<button type="button" class="filter-pill ${activeCat === slug ? 'active' : ''}" data-filter-cat="${slug}">${p.name}</button>`;
+        })
+        .join('');
+    }
 
     function applyFilter() {
       const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
       const sort = sortSelect ? sortSelect.value : 'featured';
 
-      let list = window.TINYCO_PRODUCTS.filter((p) => {
+      let list = getActiveProducts().filter((p) => {
         const matchCat = activeCat === 'all' || p.category === activeCat;
+        const catName = getCategoryLabel(p.category).toLowerCase();
         const matchQ =
           !query ||
           p.name.toLowerCase().includes(query) ||
-          p.shortDesc.toLowerCase().includes(query) ||
-          p.categoryLabel.toLowerCase().includes(query);
+          (p.shortDesc || '').toLowerCase().includes(query) ||
+          catName.includes(query);
         return matchCat && matchQ;
       });
 
-      if (sort === 'price-asc') list = [...list].sort((a, b) => a.price - b.price);
-      else if (sort === 'price-desc') list = [...list].sort((a, b) => b.price - a.price);
-      else if (sort === 'bestseller') list = [...list].sort((a, b) => Number(b.isBestSeller) - Number(a.isBestSeller));
+      if (sort === 'price-asc') {
+        list = [...list].sort((a, b) => getProductPricing(a).finalPrice - getProductPricing(b).finalPrice);
+      } else if (sort === 'price-desc') {
+        list = [...list].sort((a, b) => getProductPricing(b).finalPrice - getProductPricing(a).finalPrice);
+      } else if (sort === 'bestseller') {
+        list = [...list].sort((a, b) => Number(b.isBestSeller) - Number(a.isBestSeller));
+      }
 
       renderProductsInto('shopProductsGrid', list);
     }
 
-    filterWrap.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-filter-cat]');
-      if (!btn) return;
-      activeCat = btn.dataset.filterCat;
-      filterWrap.querySelectorAll('.filter-pill').forEach((el) => el.classList.remove('active'));
-      btn.classList.add('active');
-      applyFilter();
-    });
+    if (!filterWrap.dataset.bound) {
+      filterWrap.dataset.bound = '1';
+      filterWrap.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-filter-cat]');
+        if (!btn) return;
+        activeCat = btn.dataset.filterCat;
+        filterWrap.querySelectorAll('.filter-pill').forEach((el) => el.classList.remove('active'));
+        btn.classList.add('active');
+        applyFilter();
+      });
 
-    if (searchInput) searchInput.addEventListener('input', applyFilter);
-    if (sortSelect) sortSelect.addEventListener('change', applyFilter);
+      if (searchInput) searchInput.addEventListener('input', applyFilter);
+      if (sortSelect) sortSelect.addEventListener('change', applyFilter);
+    }
 
+    renderFilterPills();
     applyFilter();
   }
 
@@ -978,64 +1133,104 @@
     });
   }
 
-  /* ========================================================================
-     Boot Per Page
-     ======================================================================== */
-  document.addEventListener('DOMContentLoaded', () => {
+  function renderChristmasSection() {
+    const grid = document.getElementById('christmasGalleryGrid');
+    if (!grid) return;
+
+    const items = liveChristmas;
+    if (!items.length) {
+      grid.innerHTML = `<div class="col-12 text-center py-4 text-muted">Koleksi Christmas Editions akan segera hadir.</div>`;
+      return;
+    }
+
+    const lgCols = items.length >= 5 ? 5 : items.length === 4 ? 4 : items.length === 2 ? 2 : 3;
+    grid.className = `row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-${lgCols} g-3 justify-content-center position-relative`;
+
+    grid.innerHTML = items
+      .map((item) => {
+        const name = item.name || item.title;
+        const desc = item.description || item.desc || '';
+        const priceHtml =
+          Number(item.price) > 0
+            ? `<div class="fw-bold mb-2" style="color:var(--tiny-burgundy);">${formatRupiah(item.price)}</div>`
+            : '';
+        return `
+        <div class="col">
+          <article class="christmas-card h-100 d-flex flex-column justify-content-between text-center">
+            <div>
+              <div class="christmas-img-wrap">
+                <img src="${assetPath(item.image)}" alt="${item.imageAlt || name}">
+              </div>
+              <span class="christmas-coming-tag">${item.badge || 'Coming Soon'}</span>
+              <h5 class="fw-bold mb-2">${name}</h5>
+              ${priceHtml}
+              <p class="small text-muted mb-3">${desc}</p>
+            </div>
+            <div>
+              <button type="button" class="btn btn-sm btn-tiny-outline btn-pop w-100" data-open-custom>Pre-Request via Custom</button>
+            </div>
+          </article>
+        </div>`;
+      })
+      .join('');
+  }
+
+  function applySiteMediaSlots() {
+    const m = liveSiteMedia || {};
+    const setImg = (id, slot) => {
+      const el = document.getElementById(id);
+      if (el && slot && slot.src) {
+        el.src = assetPath(slot.src);
+        if (slot.alt) el.alt = slot.alt;
+      }
+    };
+    setImg('homeCustomOrderImg', m.customOrder);
+    setImg('homeCustomOrderBadgeImg', m.customOrder);
+    setImg('productDiyShowcaseImg', m.diyShowcase);
+    setImg('productDiyBadgeImg', m.diyShowcase);
+    setImg('productBouquetWarnaImg', m.bouquetWarna);
+    setImg('productCharmInisialImg', m.charmInisial);
+    setImg('modalCustomSampleImg1', m.customOrder);
+    setImg('modalCustomSampleImg2', m.bouquetWarna);
+    setImg('modalCustomSampleImg3', m.charmInisial);
+  }
+
+  async function syncAndRenderStoreSections() {
+    if (window.TinycoDB) {
+      liveCategories = await window.TinycoDB.getCategories();
+      liveProducts = await window.TinycoDB.getProducts({ customerOnly: true });
+      liveChristmas = await window.TinycoDB.getChristmasProducts({ activeOnly: true });
+      liveSiteMedia = await window.TinycoDB.getSiteMedia();
+    } else {
+      liveCategories = window.TINYCO_CATEGORIES || [];
+      liveProducts = window.TINYCO_PRODUCTS || [];
+      liveChristmas = window.TINYCO_CHRISTMAS || [];
+      liveSiteMedia = {};
+    }
+
     renderHeader();
     renderFooter();
-    ensureGlobalModals();
-    updateCartBadges();
-    bindGlobalClicks();
-    bindFeedbackForms();
-    registerPWA();
+    applySiteMediaSlots();
+    renderChristmasSection();
 
     // Home Page Sections
     if (document.getElementById('homeCategoriesGrid')) {
       renderCategoriesGrid('homeCategoriesGrid');
     }
     if (document.getElementById('homeBestSellerGrid')) {
-      const best = window.TINYCO_PRODUCTS.filter((p) => p.isBestSeller).slice(0, 4);
+      const best = getActiveProducts().filter((p) => p.isBestSeller).slice(0, 4);
       renderProductsInto('homeBestSellerGrid', best);
-    }
-    if (document.getElementById('christmasGalleryGrid')) {
-      document.getElementById('christmasGalleryGrid').innerHTML = window.TINYCO_CHRISTMAS.map(
-        (item) => `
-        <div class="col-md-4">
-          <div class="christmas-card h-100 text-center">
-            <span class="badge rounded-pill mb-2" style="background:#5A0F1A;color:#F2D7DB;">${item.badge}</span>
-            <img src="${assetPath(item.image)}" alt="${item.title}" class="img-fluid rounded-4 mb-3" style="max-height:170px;">
-            <h5 class="fw-bold mb-2">${item.title}</h5>
-            <p class="small text-muted mb-3">${item.desc}</p>
-            <button type="button" class="btn btn-sm btn-tiny-outline btn-pop" data-open-custom>Pre-Request via Custom</button>
-          </div>
-        </div>`
-      ).join('');
     }
 
     // Best Seller Page
     if (document.getElementById('bestSellerPageGrid')) {
-      const bestAll = window.TINYCO_PRODUCTS.filter((p) => p.isBestSeller);
+      const bestAll = getActiveProducts().filter((p) => p.isBestSeller);
       renderProductsInto('bestSellerPageGrid', bestAll);
     }
 
     // Our Product Page
     if (document.getElementById('ourProductFeaturedGrid')) {
-      renderProductsInto('ourProductFeaturedGrid', window.TINYCO_PRODUCTS.slice(0, 8));
-    }
-    if (document.getElementById('diyInspirationGrid')) {
-      document.getElementById('diyInspirationGrid').innerHTML = window.TINYCO_DIY_TIPS.map(
-        (tip) => `
-        <div class="col-md-4">
-          <div class="card-pop p-4 h-100">
-            <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3" style="width:52px;height:52px;background:var(--tiny-peach);color:var(--tiny-burgundy);">
-              <i class="bi ${tip.icon} fs-4"></i>
-            </div>
-            <h5 class="fw-bold mb-2">${tip.title}</h5>
-            <p class="small text-muted mb-0">${tip.text}</p>
-          </div>
-        </div>`
-      ).join('');
+      renderProductsInto('ourProductFeaturedGrid', getActiveProducts().slice(0, 8));
     }
 
     // Shop Page
@@ -1045,8 +1240,44 @@
     const catGrid = document.getElementById('categoryProductsGrid');
     if (catGrid && document.body.dataset.category) {
       const catSlug = document.body.dataset.category;
-      const items = window.TINYCO_PRODUCTS.filter((p) => p.category === catSlug);
+      const items = getActiveProducts().filter((p) => p.category === catSlug);
       renderProductsInto('categoryProductsGrid', items);
+    }
+
+    updateCartBadges();
+  }
+
+  /* ========================================================================
+     Boot Per Page
+     ======================================================================== */
+  document.addEventListener('DOMContentLoaded', async () => {
+    await syncAndRenderStoreSections();
+    ensureGlobalModals();
+    applySiteMediaSlots();
+    bindGlobalClicks();
+    bindFeedbackForms();
+    registerPWA();
+
+    if (window.TinycoDB) {
+      window.TinycoDB.onSync(() => {
+        syncAndRenderStoreSections();
+      });
+    }
+
+    if (document.getElementById('diyInspirationGrid')) {
+      const diyIcons = [ICON_SVG.brushSparkle, ICON_SVG.scissors, ICON_SVG.lightbulb];
+      document.getElementById('diyInspirationGrid').innerHTML = window.TINYCO_DIY_TIPS.map(
+        (tip, idx) => `
+        <div class="col-md-4">
+          <div class="card-pop p-4 h-100">
+            <div class="tiny-icon-badge blush mb-3">
+              ${diyIcons[idx % diyIcons.length]}
+            </div>
+            <h5 class="fw-bold mb-2">${tip.title}</h5>
+            <p class="small text-muted mb-0">${tip.text}</p>
+          </div>
+        </div>`
+      ).join('');
     }
 
     // Cart Page
